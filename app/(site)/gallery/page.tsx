@@ -14,8 +14,22 @@ export const metadata: Metadata = {
   alternates: { canonical: "/gallery" },
 };
 
+function formatDate(date: string) {
+  const parsed = new Date(`${date}T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime())) return "";
+  return parsed.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
 export default async function GalleryPage() {
   const content = await getContent();
+  const albums = content.albums
+    .filter((album) => album.photos.length > 0)
+    .sort((a, b) => b.date.localeCompare(a.date));
 
   return (
     <>
@@ -30,6 +44,36 @@ export default async function GalleryPage() {
         copy="A few frames from the life of our church — Sunday mornings, shared meals, serving hands, and the joy of being together."
         image="/images/choir.jpg"
       />
+
+      {albums.length ? (
+        <section className="section border-b border-ink/10 bg-paper">
+          <div className="container-x space-y-20">
+            {albums.map((album) => {
+              const title = album.title.trim() || "Church moments";
+              return (
+                <div key={album.id}>
+                  <h2 className="text-[clamp(1.9rem,4vw,3.2rem)] leading-tight">{title}</h2>
+                  <p className="mt-3 font-mono text-[0.58rem] uppercase tracking-[0.2em] text-muted">
+                    {formatDate(album.date)}
+                    {album.date ? " · " : ""}
+                    {album.photos.length} {album.photos.length === 1 ? "photo" : "photos"}
+                  </p>
+                  <div className="mt-8">
+                    <GalleryGrid
+                      items={album.photos.map((photo, i) => ({
+                        src: photo.src,
+                        alt: photo.alt || `${title}, photo ${i + 1}`,
+                        caption: title,
+                        span: "normal" as const,
+                      }))}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      ) : null}
 
       <section className="section bg-ivory">
         <div className="container-x">

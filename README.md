@@ -34,7 +34,7 @@ ADMIN_SECRET="a-long-random-string"   # signs the 12-hour session cookie
 
 Copy `.env.example` to `.env.local` and change both before deploying.
 
-The dashboard covers: site identity & logos, hero, year theme, about & stats, vision/mission/values/Yoruba anthem, service times, leadership, ministries, events, sermons, testimonies, gallery, giving accounts, contact, visit info and the message inbox. Changes go live as soon as **Save changes** is pressed.
+The dashboard covers: site identity & logos, hero, year theme, about & stats, vision/mission/values/Yoruba anthem, service times, leadership, ministries, events, sermons, testimonies, gallery (including event albums with multi-photo upload), blog posts, giving accounts, contact, visit info and the message inbox. Changes go live as soon as **Save changes** is pressed.
 
 Uploaded images go wherever the active store puts them: `public/uploads/` for the local JSON backend, and the `media` table in TiDB when `DATABASE_URL` is set (Vercel's filesystem is read-only, so files cannot live on disk there). The upload endpoint returns a URL either way, so the dashboard does not care which backend is live.
 
@@ -47,6 +47,7 @@ There are two interchangeable backends behind `lib/store.ts` — nothing else in
 | Table | Contents |
 | --- | --- |
 | `site_content` | One row (`id = 1`) whose `doc` JSON column holds the whole site document |
+| `posts` | Blog posts, one row each (`data/posts.json` without a database) |
 | `messages` | Contact / testimony / visit submissions, indexed by date and read state |
 | `media` | Uploaded images as `MEDIUMBLOB` with filename, MIME type and size, served by `GET /api/media/[id]` |
 

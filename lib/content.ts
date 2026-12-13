@@ -39,6 +39,14 @@ export type GalleryItem = {
   span: "normal" | "wide" | "tall";
 };
 
+export type GalleryAlbum = {
+  id: string;
+  title: string;
+  /** YYYY-MM-DD */
+  date: string;
+  photos: { src: string; alt: string }[];
+};
+
 export type Sermon = {
   title: string;
   speaker: string;
@@ -128,6 +136,7 @@ export type SiteContent = {
   ministries: Ministry[];
   events: ChurchEvent[];
   gallery: GalleryItem[];
+  albums: GalleryAlbum[];
   sermons: Sermon[];
   testimonies: Testimony[];
   giving: {
@@ -487,6 +496,7 @@ export const defaultContent: SiteContent = {
       span: "normal",
     },
   ],
+  albums: [],
   sermons: [
     {
       title: "My Year of Glorious Comeback",

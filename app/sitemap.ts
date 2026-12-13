@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { publishedPosts } from "@/lib/posts";
 import { getContent } from "@/lib/store";
 
 const base = "https://www.ifbclagos.org";
@@ -16,6 +17,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/events",
     "/gallery",
     "/sermons",
+    "/blog",
     "/give",
     "/contact",
     "/visit",
@@ -34,5 +36,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }));
 
-  return [...staticRoutes, ...eventRoutes];
+  const postRoutes = (await publishedPosts()).map((post) => ({
+    url: `${base}/blog/${post.slug}`,
+    lastModified: new Date(post.publishedAt),
+    changeFrequency: "monthly" as const,
+    priority: 0.6,
+  }));
+
+  return [...staticRoutes, ...eventRoutes, ...postRoutes];
 }

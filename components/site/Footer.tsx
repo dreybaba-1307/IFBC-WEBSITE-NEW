@@ -25,6 +25,7 @@ const gather = [
   { label: "Plan your visit", href: "/visit" },
   { label: "Watch live", href: "/live" },
   { label: "Sermons", href: "/sermons" },
+  { label: "Blog", href: "/blog" },
   { label: "Give", href: "/give" },
   { label: "Contact", href: "/contact" },
 ];
