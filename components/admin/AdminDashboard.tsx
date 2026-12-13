@@ -30,6 +30,8 @@ import {
 import type { LucideIcon } from "lucide-react";
 import type { SiteContent } from "@/lib/content";
 import { Area, Field, ImageField, Repeater, Select, StringList, Toggle } from "./fields";
+import { AlbumManager, useAlbumUploads, type UpdateAlbums } from "./albums";
+import { BlogManager } from "./blog";
 
 type SectionKey =
   | "overview"
@@ -43,6 +45,7 @@ type SectionKey =
   | "ministries"
   | "events"
   | "gallery"
+  | "blog"
   | "sermons"
   | "testimonies"
   | "giving"
@@ -64,6 +67,7 @@ const nav: { key: SectionKey; label: string; icon: LucideIcon; group: string }[]
   { key: "ministries", label: "Ministries", icon: Church, group: "People" },
   { key: "testimonies", label: "Testimonies", icon: Quote, group: "People" },
   { key: "gallery", label: "Gallery", icon: ImageIcon, group: "Content" },
+  { key: "blog", label: "Blog", icon: BookOpen, group: "Content" },
   { key: "giving", label: "Giving", icon: Palette, group: "Content" },
   { key: "contact", label: "Contact", icon: Phone, group: "Content" },
   { key: "visit", label: "Visit", icon: Clock, group: "Content" },
@@ -114,17 +118,24 @@ export function AdminDashboard({ initial }: { initial: SiteContent }) {
     [content.messages],
   );
 
+  const updateAlbums: UpdateAlbums = (change) => {
+    setContent((c) => ({ ...c, albums: change(c.albums) }));
+    setDirty(true);
+  };
+  const uploads = useAlbumUploads(updateAlbums);
+  const uploading = uploads.progress !== null;
+
   // Nothing is written until "Save changes" is pressed, so warn before the
   // browser throws away unsaved edits (refresh, tab close, back button).
   useEffect(() => {
-    if (!dirty) return;
+    if (!dirty && !uploading) return;
     const guard = (event: BeforeUnloadEvent) => {
       event.preventDefault();
       event.returnValue = "";
     };
     window.addEventListener("beforeunload", guard);
     return () => window.removeEventListener("beforeunload", guard);
-  }, [dirty]);
+  }, [dirty, uploading]);
 
   function flash(tone: "ok" | "err", text: string) {
     setToast({ tone, text });
@@ -248,6 +259,7 @@ export function AdminDashboard({ initial }: { initial: SiteContent }) {
                     ["Service times", "services"],
                     ["Add an event", "events"],
                     ["Change the gallery", "gallery"],
+                    ["Write a blog post", "blog"],
                     ["Giving accounts", "giving"],
                   ].map(([label, key]) => (
                     <button
@@ -590,6 +602,9 @@ export function AdminDashboard({ initial }: { initial: SiteContent }) {
         return (
           <div className="space-y-6">
             <SectionTitle title="Gallery" copy="Photos from the life of the church. Add captions and choose the frame shape." />
+            <Card title="Event albums">
+              <AlbumManager albums={content.albums} updateAlbums={updateAlbums} uploads={uploads} disabled={saving} />
+            </Card>
             <Card title="Photos">
               <Repeater
                 label="Gallery items"
@@ -951,6 +966,7 @@ export function AdminDashboard({ initial }: { initial: SiteContent }) {
                     setContent(initial);
                     setDirty(false);
                   }}
+                  disabled={uploading}
                   className="hidden rounded-full border border-ivory/15 px-4 py-2 font-mono text-[0.55rem] uppercase tracking-[0.14em] text-ivory/50 transition-colors hover:text-ivory sm:inline-flex"
                 >
                   Discard
@@ -959,7 +975,8 @@ export function AdminDashboard({ initial }: { initial: SiteContent }) {
               <button
                 type="button"
                 onClick={save}
-                disabled={saving}
+                hidden={section === "blog" && !dirty}
+                disabled={saving || uploading}
                 className="btn btn-gold !px-5 !py-2.5 !text-[0.58rem] disabled:opacity-60"
               >
                 {saving ? (
@@ -976,7 +993,10 @@ export function AdminDashboard({ initial }: { initial: SiteContent }) {
           </header>
 
           <main id="main" className="flex-1 px-4 py-7 md:px-8 md:py-10">
-            <div className="mx-auto max-w-4xl">{renderSection()}</div>
+            <div className="mx-auto max-w-4xl">
+              {renderSection()}
+              <BlogManager hidden={section !== "blog"} />
+            </div>
           </main>
 
           <footer className="border-t border-ivory/8 px-6 py-4">

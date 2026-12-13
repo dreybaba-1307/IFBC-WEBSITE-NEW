@@ -12,6 +12,7 @@ const nav = [
   { label: "Events", href: "/events" },
   { label: "Sermons", href: "/sermons" },
   { label: "Gallery", href: "/gallery" },
+  { label: "Blog", href: "/blog" },
 ];
 
 export function Header({
@@ -64,7 +65,7 @@ export function Header({
         <div className="container-x flex h-[5.25rem] items-center justify-between gap-6">
           <Logo src={logo} name={name} tagline={tagline} light={!solid} />
 
-          <nav className="hidden items-center gap-7 lg:flex" aria-label="Main">
+          <nav className="hidden items-center gap-4 lg:flex xl:gap-7" aria-label="Main">
             {nav.map((item) => {
               const active = pathname.startsWith(item.href);
               return (
@@ -103,7 +104,7 @@ export function Header({
             </Link>
             <Link
               href="/visit"
-              className={`btn hidden !px-5 !py-3 sm:inline-flex ${
+              className={`btn hidden whitespace-nowrap !px-5 !py-3 sm:inline-flex ${
                 solid ? "btn-ink" : "btn-outline-light"
               }`}
             >

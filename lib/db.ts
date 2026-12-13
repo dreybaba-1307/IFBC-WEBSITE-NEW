@@ -110,6 +110,20 @@ const SCHEMA = [
      PRIMARY KEY (id),
      KEY idx_media_created (created_at)
    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+  `CREATE TABLE IF NOT EXISTS posts (
+     id VARCHAR(40) NOT NULL,
+     slug VARCHAR(100) NOT NULL,
+     title VARCHAR(200) NOT NULL,
+     author VARCHAR(120) NOT NULL DEFAULT '',
+     post_date CHAR(10) NOT NULL,
+     cover VARCHAR(500) NOT NULL DEFAULT '',
+     excerpt VARCHAR(500) NOT NULL DEFAULT '',
+     body MEDIUMTEXT NOT NULL,
+     status VARCHAR(12) NOT NULL DEFAULT 'draft',
+     published_at VARCHAR(32) NOT NULL DEFAULT '',
+     PRIMARY KEY (id),
+     UNIQUE KEY idx_posts_slug (slug)
+   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
 ];
 
 /** Creates the tables on first use so a fresh TiDB instance just works. */
